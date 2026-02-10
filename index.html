@@ -1,0 +1,364 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Serrano - Mantis (Wireframe Strict)</title>
+
+  <style>
+    /* --- STYLE SYSTEM (From Approved Design) --- */
+    :root {
+      --primary: #008478;
+      --primary-dark: #006a60;
+      --bg-body: #f8fafc;
+      --bg-nav: #ffffff;
+      --border: #e2e8f0;
+      --text-main: #0f172a;
+      --text-muted: #64748b;
+      --danger: #ef4444;
+      --warning: #f59e0b;
+      --success: #10b981;
+    }
+    * { box-sizing: border-box; font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, Helvetica, Arial, sans-serif; }
+    body { margin: 0; background: var(--bg-body); color: var(--text-main); display: flex; flex-direction: column; min-height: 100vh; }
+
+    /* LAYOUT */
+    .navbar { background: var(--bg-nav); border-bottom: 1px solid var(--border); height: 64px; display: flex; align-items: center; justify-content: space-between; padding: 0 40px; }
+    .brand img { height: 32px; width: auto; }
+    .container { max-width: 1000px; width: 100%; margin: 0 auto; padding: 40px 20px; flex: 1; }
+    
+    /* VIEW MANAGEMENT */
+    .view-panel { display: none; animation: fadeIn 0.3s ease; }
+    .view-panel.active { display: block; }
+    @keyframes fadeIn { from { opacity: 0; transform: translateY(5px); } to { opacity: 1; transform: translateY(0); } }
+
+    /* CARDS & CONTAINERS */
+    .card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 24px; box-shadow: 0 1px 2px rgba(0,0,0,0.05); margin-bottom: 24px; }
+    .header-row { display: flex; justify-content: space-between; align-items: center; margin-bottom: 24px; }
+    .header-row h1 { margin: 0; font-size: 1.5rem; color: #1e293b; }
+    
+    /* BUTTONS */
+    .btn { padding: 8px 16px; border-radius: 6px; border: 1px solid transparent; font-weight: 600; cursor: pointer; font-size: 0.9rem; transition: 0.2s; display: inline-flex; align-items: center; gap: 8px; }
+    .btn-primary { background: var(--primary); color: white; border-color: var(--primary-dark); }
+    .btn-primary:hover { background: var(--primary-dark); }
+    .btn-outline { background: white; border-color: #cbd5e1; color: var(--text-main); }
+    .btn-outline:hover { background: #f8fafc; border-color: #94a3b8; }
+    .btn-danger { background: #fee2e2; color: #991b1b; border-color: #fca5a5; }
+    .btn-danger:hover { background: #fecaca; }
+    .btn-small { padding: 6px 12px; font-size: 0.8rem; }
+
+    /* --- PAGE 1: CONNECT GRID --- */
+    .connect-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(280px, 1fr)); gap: 20px; }
+    .connect-card { background: white; border: 1px solid var(--border); border-radius: 8px; padding: 30px; text-align: center; transition: transform 0.2s; }
+    .connect-card:hover { transform: translateY(-3px); border-color: var(--primary); box-shadow: 0 10px 15px -3px rgba(0,0,0,0.1); }
+    .connect-icon { width: 48px; height: 48px; margin: 0 auto 16px; display: flex; align-items: center; justify-content: center; border-radius: 50%; font-size: 1.5rem; font-weight: bold; }
+    .icon-xero { background: #e0f2fe; color: #0284c7; }
+    .icon-asana { background: #fce7f3; color: #db2777; }
+
+    /* --- PAGE 2: DASHBOARD BANNER & LIST --- */
+    .info-banner { background: #f0fdfa; border: 1px solid #ccfbf1; border-left: 4px solid var(--primary); padding: 16px; border-radius: 6px; margin-bottom: 30px; display: flex; justify-content: space-between; align-items: center; }
+    .info-label { font-size: 0.75rem; color: var(--text-muted); text-transform: uppercase; font-weight: 700; letter-spacing: 0.05em; margin-bottom: 4px; }
+    .info-val { font-weight: 600; color: #0f172a; font-size: 0.95rem; }
+    
+    .job-row { display: flex; align-items: center; justify-content: space-between; padding: 16px; border-bottom: 1px solid var(--border); background: white; transition: 0.2s; }
+    .job-row:first-child { border-top-left-radius: 8px; border-top-right-radius: 8px; }
+    .job-row:last-child { border-bottom: none; border-bottom-left-radius: 8px; border-bottom-right-radius: 8px; }
+    .job-row:hover { background: #f8fafc; }
+    .job-title { font-weight: 600; color: #334155; }
+    .job-meta { font-size: 0.85rem; color: var(--text-muted); margin-top: 4px; }
+    .job-actions { display: flex; gap: 8px; align-items: center; }
+
+    /* --- PAGE 3: MAPPING TABLE --- */
+    .mapping-table { width: 100%; border-collapse: collapse; font-size: 0.9rem; }
+    .mapping-table th { text-align: left; padding: 12px 16px; background: #f8fafc; border-bottom: 2px solid #e2e8f0; color: var(--text-muted); font-weight: 700; }
+    .mapping-table td { padding: 12px 16px; border-bottom: 1px solid #e2e8f0; vertical-align: middle; }
+    .map-select { width: 100%; padding: 8px; border: 1px solid #cbd5e1; border-radius: 6px; }
+    .badge-mapped { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: #dcfce7; color: #166534; }
+    .badge-missing { display: inline-block; padding: 4px 10px; border-radius: 20px; font-size: 0.75rem; font-weight: 700; background: #fee2e2; color: #991b1b; }
+
+    /* --- PAGE 4: LOGS --- */
+    .log-container { background: #1e293b; color: #f1f5f9; border-radius: 8px; padding: 20px; height: 400px; overflow-y: auto; font-family: monospace; font-size: 0.85rem; }
+    .log-entry { margin-bottom: 8px; display: flex; gap: 12px; border-bottom: 1px solid #334155; padding-bottom: 8px; }
+    .log-ts { color: #94a3b8; min-width: 140px; }
+    .search-bar { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; margin-bottom: 16px; }
+
+    /* FORM ELEMENTS */
+    .form-group { margin-bottom: 16px; }
+    .form-label { display: block; font-weight: 600; margin-bottom: 6px; font-size: 0.9rem; }
+    .form-control { width: 100%; padding: 10px; border: 1px solid #cbd5e1; border-radius: 6px; }
+  </style>
+</head>
+
+<body>
+
+  <nav class="navbar">
+    <div class="brand">
+      <img src="https://www.taco-tech.com/web/image/199218-c65c67f3/Serrano_logo_grey_green%20%281%29.webp" alt="Serrano">
+    </div>
+    <div>
+      <span id="nav-state" style="font-size: 0.9rem; color: var(--text-muted); font-weight: 500;">Connect</span>
+    </div>
+  </nav>
+
+  <div class="container">
+
+    <div id="page-1" class="view-panel active">
+      <div class="header-row">
+        <h1>Select Connection Type</h1>
+      </div>
+      <div class="connect-grid">
+        <div class="connect-card">
+          <div class="connect-icon icon-xero">X</div>
+          <h3>Xero</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Accounting Data Import</p>
+          <button class="btn btn-outline" disabled style="width:100%; justify-content:center;">Coming Soon</button>
+        </div>
+        
+        <div class="connect-card" style="border-color: var(--primary); box-shadow: 0 4px 6px rgba(0,132,120,0.1);">
+          <div class="connect-icon icon-asana">●</div>
+          <h3>Asana (PAT)</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Personal Access Token</p>
+          <button class="btn btn-primary" style="width:100%; justify-content:center;" onclick="goToDashboard()">Connect</button>
+        </div>
+
+        <div class="connect-card">
+          <div class="connect-icon icon-asana">●</div>
+          <h3>Asana (OAuth)</h3>
+          <p style="color:var(--text-muted); font-size:0.9rem; margin-bottom:20px;">Standard Login</p>
+          <button class="btn btn-outline" style="width:100%; justify-content:center;" onclick="goToDashboard()">Connect</button>
+        </div>
+      </div>
+    </div>
+
+    <div id="page-2" class="view-panel">
+      <div class="header-row">
+        <h1>Integration Details</h1>
+        <button class="btn btn-primary" onclick="goToMapping()">+ New Job</button>
+      </div>
+
+      <div class="info-banner">
+        <div>
+          <div class="info-label">Connection</div>
+          <div class="info-val"><a href="#" style="color:var(--primary); text-decoration:none;">Asana PAT (Token ...8291)</a></div>
+        </div>
+        <div style="text-align: right;">
+          <div class="info-label">Workspace</div>
+          <div class="info-val">Dredge Robotics</div>
+        </div>
+      </div>
+
+      <h3 style="margin-bottom: 16px; color: #334155;">Jobs</h3>
+      
+      <div style="border: 1px solid var(--border); border-radius: 8px;">
+        <div class="job-row">
+          <div>
+            <div class="job-title">Crew Field Consolidation</div>
+            <div class="job-meta">Transformation: "Crew" + "Crew 2" &rarr; "Technician"</div>
+          </div>
+          <div class="job-actions">
+            <span class="badge-success status-badge">Completed</span>
+            <button class="btn btn-outline btn-small" onclick="goToLogs('Crew Consolidation')">Details</button>
+            <button class="btn btn-danger btn-small">Delete</button>
+          </div>
+        </div>
+        <div class="job-row">
+          <div>
+            <div class="job-title">Status Migration</div>
+            <div class="job-meta">Transformation: "Legacy Status" &rarr; "Global Status"</div>
+          </div>
+          <div class="job-actions">
+            <span class="badge-warn status-badge" style="background:#fef9c3; color:#854d0e">Running</span>
+            <button class="btn btn-outline btn-small" onclick="goToLogs('Status Migration')">Details</button>
+            <button class="btn btn-danger btn-small">Delete</button>
+          </div>
+        </div>
+      </div>
+      
+      <div style="margin-top: 20px; text-align: center; color: var(--text-muted); font-size: 0.9rem;">
+        &laquo; 1 of 1 &raquo;
+      </div>
+    </div>
+
+    <div id="page-3" class="view-panel">
+      <div class="header-row">
+        <h1>Custom Field Mapping</h1>
+      </div>
+
+      <div class="card" style="background: #f8fafc; border: 1px solid #cbd5e1;">
+        <div style="display: grid; grid-template-columns: 1fr 40px 1fr; gap: 16px; align-items: center;">
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Custom Field X (Source)</label>
+            <select class="form-control" onchange="renderMappingTable()">
+              <option>Select Source Fields...</option>
+              <option selected>Crew + Crew 2 (Merge)</option>
+              <option>Status (Legacy)</option>
+            </select>
+          </div>
+          <div style="text-align: center; color: var(--text-muted); font-weight: 800; font-size: 1.2rem;">&rarr;</div>
+          <div class="form-group" style="margin:0;">
+            <label class="form-label">Custom Field Y (Target)</label>
+            <select class="form-control">
+              <option selected>Technician (People)</option>
+              <option>Global Status (Single Select)</option>
+            </select>
+          </div>
+        </div>
+      </div>
+
+      <div style="border: 1px solid var(--border); border-radius: 8px; overflow: hidden; margin-bottom: 24px;">
+        <table class="mapping-table">
+          <thead>
+            <tr>
+              <th>Custom Field X (Value)</th>
+              <th>System Suggestion</th>
+              <th>Custom Field Y (Target)</th>
+              <th>Status</th>
+            </tr>
+          </thead>
+          <tbody id="mapping-body">
+            </tbody>
+        </table>
+      </div>
+
+      <div style="display: flex; justify-content: space-between;">
+        <button class="btn btn-outline" onclick="goToDashboard()">Cancel</button>
+        <button class="btn btn-primary" onclick="startJob()">Continue & Start Job</button>
+      </div>
+    </div>
+
+    <div id="page-4" class="view-panel">
+      <div class="header-row">
+        <div>
+          <button class="btn btn-outline btn-small" onclick="goToDashboard()" style="margin-bottom: 8px;">&larr; Back</button>
+          <h1 id="log-title">Job Name</h1>
+        </div>
+        <div style="display: flex; gap: 10px;">
+          <button class="btn btn-outline" onclick="goToMapping()">View Mapping</button>
+          <button class="btn btn-danger">Delete Job</button>
+        </div>
+      </div>
+
+      <div class="card">
+        <h3 style="margin-top:0;">Logs</h3>
+        <input type="text" class="search-bar" placeholder="Search logs...">
+        
+        <div class="log-container" id="log-viewer">
+          </div>
+      </div>
+    </div>
+
+  </div>
+
+  <script>
+    // --- NAVIGATION LOGIC ---
+    function hideAll() {
+      document.querySelectorAll('.view-panel').forEach(el => el.classList.remove('active'));
+    }
+
+    function goToDashboard() {
+      hideAll();
+      document.getElementById('page-2').classList.add('active');
+      document.getElementById('nav-state').innerText = "Dashboard";
+    }
+
+    function goToMapping() {
+      hideAll();
+      document.getElementById('page-3').classList.add('active');
+      document.getElementById('nav-state').innerText = "Mapping Configuration";
+      renderMappingTable(); // Refresh table
+    }
+
+    function goToLogs(name) {
+      hideAll();
+      document.getElementById('page-4').classList.add('active');
+      document.getElementById('log-title').innerText = name || "New Job";
+      document.getElementById('nav-state').innerText = "Job Details";
+      simulateLogs();
+    }
+
+    function startJob() {
+      // Simulate starting
+      alert("Job Queued Successfully!");
+      goToLogs("Crew + Crew 2 -> Technician");
+    }
+
+    // --- MAPPING TABLE LOGIC (UX IDEA: Interactive Fixes) ---
+    function renderMappingTable() {
+      const tbody = document.getElementById('mapping-body');
+      tbody.innerHTML = '';
+
+      const data = [
+        { src: "Dave", match: "Dave Boyle", conf: 0.9, mapped: true },
+        { src: "Cory", match: "Corey Macintosh", conf: 0.85, mapped: true },
+        { src: "J-Dog", match: "No Match", conf: 0.1, mapped: false }, // "Not Mapped" example
+        { src: "Sarah", match: "Sarah Jenkins", conf: 0.95, mapped: true }
+      ];
+
+      data.forEach(row => {
+        const tr = document.createElement('tr');
+        
+        // 1. Source Value
+        const srcCell = `<td><span style="font-weight:600;">${row.src}</span></td>`;
+        
+        // 2. Suggestion
+        const suggestCell = `<td style="color:${row.mapped ? 'var(--text-muted)' : 'var(--danger)'}">${row.match}</td>`;
+
+        // 3. Target (Dropdown logic for "Not Mapped")
+        let targetCell = '';
+        let statusCell = '';
+
+        if (row.mapped) {
+          targetCell = `<td><div style="padding:8px; background:#f1f5f9; border-radius:6px; color:#334155;">${row.match}</div></td>`;
+          statusCell = `<td><span class="badge-mapped">Mapped</span></td>`;
+        } else {
+          // Interactive Fix
+          targetCell = `<td>
+            <select class="map-select" style="border-color:var(--warning);">
+              <option selected disabled>Select Mapping...</option>
+              <option>Jonathan Milne</option>
+              <option>Dave Boyle</option>
+              <option>Ignore Value</option>
+            </select>
+          </td>`;
+          statusCell = `<td><span class="badge-missing">Not Mapped</span></td>`;
+        }
+
+        tr.innerHTML = srcCell + suggestCell + targetCell + statusCell;
+        tbody.appendChild(tr);
+      });
+    }
+
+    // --- LOG SIMULATION ---
+    function simulateLogs() {
+      const logs = document.getElementById('log-viewer');
+      logs.innerHTML = '';
+      const messages = [
+        "Job initialized. ID: #9921",
+        "Fetching project scope...",
+        "Found 120 projects matching criteria.",
+        "Analyzing Source Field 'Crew'...",
+        "Analyzing Source Field 'Crew 2'...",
+        "Applied Mapping: 'Dave' -> 'Dave Boyle'",
+        "Applied Mapping: 'Cory' -> 'Corey Macintosh'",
+        "Warning: Value 'J-Dog' required manual intervention (User selected: Jonathan Milne)",
+        "Transformation starting [Batch 1/10]...",
+        "Success: Updated 50 tasks."
+      ];
+
+      messages.forEach((msg, i) => {
+        setTimeout(() => {
+          const div = document.createElement('div');
+          div.className = 'log-entry';
+          const time = new Date().toISOString().split('T')[1].split('.')[0];
+          div.innerHTML = `<div class="log-ts">${time}</div><div>${msg}</div>`;
+          logs.appendChild(div);
+          logs.scrollTop = logs.scrollHeight;
+        }, i * 600);
+      });
+    }
+
+    // Start at Page 1
+    document.getElementById('page-1').classList.add('active');
+  </script>
+</body>
+</html>
